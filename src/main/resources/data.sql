@@ -1,0 +1,1 @@
+INSERT INTO position (symbole, prix_achat, quantite, owner) VALUES ('TTE', 50.00, 10, 'user');

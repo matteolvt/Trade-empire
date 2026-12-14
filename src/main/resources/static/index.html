@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Trade Empire - test</title>
+    <style>
+        body { font-family: sans-serif; max-width: 700px; margin: 2em auto; }
+        input { margin: 4px; }
+        pre { background: #f4f4f4; padding: 1em; white-space: pre-wrap; }
+    </style>
+</head>
+<body>
+<h1>Trade Empire</h1>
+<p>
+    Identifiants :
+    <input id="user" value="user">
+    <input id="pwd" type="password" value="user123">
+</p>
+
+<h2>Lister</h2>
+<button onclick="appel('GET', '/api/positions')">GET /api/positions</button>
+
+<h2>Détail</h2>
+<input id="detailId" type="number" placeholder="id">
+<button onclick="detail()">GET /api/positions/{id}</button>
+
+<h2>Ajouter</h2>
+<input id="symbole" value="AIR" placeholder="symbole">
+<input id="prix" value="120.50" placeholder="prixAchat">
+<input id="quantite" type="number" value="5" placeholder="quantite">
+<button onclick="ajouter()">POST</button>
+
+<h2>Supprimer</h2>
+<input id="delId" type="number" placeholder="id">
+<button onclick="supprimer()">DELETE</button>
+
+<h2>Réponse</h2>
+<pre id="sortie"></pre>
+
+<script>
+    const $ = id => document.getElementById(id);
+
+    function entete() {
+        return 'Basic ' + btoa($('user').value + ':' + $('pwd').value);
+    }
+
+    async function appel(methode, url, corps) {
+        const options = { method: methode, headers: { 'Authorization': entete() } };
+        if (corps) {
+            options.headers['Content-Type'] = 'application/json';
+            options.body = JSON.stringify(corps);
+        }
+        const r = await fetch(url, options);
+        const texte = await r.text();
+        $('sortie').textContent = methode + ' ' + url + '\nStatut : ' + r.status + '\n\n' + texte;
+    }
+
+    function detail() { appel('GET', '/api/positions/' + $('detailId').value); }
+
+    function ajouter() {
+        appel('POST', '/api/positions', {
+            symbole: $('symbole').value,
+            prixAchat: Number($('prix').value),
+            quantite: Number($('quantite').value)
+        });
+    }
+
+    function supprimer() { appel('DELETE', '/api/positions/' + $('delId').value); }
+</script>
+</body>
+</html>
